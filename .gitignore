@@ -1,0 +1,7 @@
+AGENTS.md
+PLAN.md
+Enunciado_miniproyecto-2.pdf
+__pycache__/
+*.pyc
+.venv/
+.vscode/
