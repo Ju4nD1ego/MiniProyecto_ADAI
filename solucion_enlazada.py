@@ -193,21 +193,21 @@ class EncuestaEnlazada:
 
         cantidad = len(self.encuestados)
         return (
-            ("Pregunta con mayor promedio de opiniones", pregunta_mayor_opinion,
+            ("Pregunta con mayor promedio de opinión", pregunta_mayor_opinion,
              pregunta_mayor_opinion.promedio_opinion),
-            ("Pregunta con menor promedio de opiniones", pregunta_menor_opinion,
+            ("Pregunta con menor promedio de opinión", pregunta_menor_opinion,
              pregunta_menor_opinion.promedio_opinion),
             ("Pregunta con mayor promedio de experticia", pregunta_mayor_experticia,
              pregunta_mayor_experticia.promedio_experticia),
             ("Pregunta con menor promedio de experticia", pregunta_menor_experticia,
              pregunta_menor_experticia.promedio_experticia),
-            ("Encuestado con mayor nivel de experticia", encuestado_mayor_experticia,
+            ("Encuestado con mayor experticia", encuestado_mayor_experticia,
              encuestado_mayor_experticia.experticia),
-            ("Encuestado con menor nivel de experticia", encuestado_menor_experticia,
+            ("Encuestado con menor experticia", encuestado_menor_experticia,
              encuestado_menor_experticia.experticia),
-            ("Encuestado con menor valor de opinión", encuestado_menor_opinion,
+            ("Encuestado con menor opinión", encuestado_menor_opinion,
              encuestado_menor_opinion.opinion),
-            ("Encuestado con mayor valor de opinión", encuestado_mayor_opinion,
+            ("Encuestado con mayor opinión", encuestado_mayor_opinion,
              encuestado_mayor_opinion.opinion),
             ("Promedio de experticia de los encuestados", None, Fraction(suma_experticia, cantidad)),
             ("Promedio del valor de opinión de los encuestados", None, Fraction(suma_opinion, cantidad)),
@@ -227,12 +227,12 @@ class EncuestaEnlazada:
         print("{", end="")
         _imprimir_identificadores(self.encuestados)
         print("}\n")
-        print("Consultas estadísticas:")
+        print("Resultados:")
         for consulta, resultado, valor in self.consultas:
             if isinstance(resultado, Pregunta):
-                detalle = f"{resultado.rotulo} ({formatear_promedio(valor)})"
+                detalle = f"[{formatear_promedio(valor)}] {resultado.rotulo}"
             elif isinstance(resultado, Encuestado):
-                detalle = f"{resultado.identificador} - {resultado.nombre} ({valor})"
+                detalle = f"({resultado.identificador}, Nombre: '{resultado.nombre}' Valor: {valor})"
             else:
                 detalle = formatear_promedio(valor)
             print(f"{consulta}: {detalle}")
