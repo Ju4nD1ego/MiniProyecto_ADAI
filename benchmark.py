@@ -192,6 +192,7 @@ def main():
     opciones = parser.parse_args()
     salida = opciones.salida.resolve()
     ejemplo = RAIZ / "datos" / "ejemplo_pdf.tsv"
+    casos_del_grupo = RAIZ / "datos" / "companera"
     entradas = (ejemplo, *(RAIZ / "datos").rglob("*.tsv"), *opciones.oficial)
     existentes = dict.fromkeys(ruta.resolve() for ruta in entradas)
     equipo = datos_del_equipo()
@@ -203,10 +204,15 @@ def main():
             filas.extend(medir_instancia(ruta, origen, equipo))
         for ruta in existentes:
             if ruta not in generadas:
-                origen = "ejemplo_pdf" if ruta == ejemplo else "oficial"
+                if ruta == ejemplo:
+                    origen = "ejemplo_pdf"
+                elif casos_del_grupo in ruta.parents:
+                    origen = "prueba_grupo"
+                else:
+                    origen = "oficial"
                 filas.extend(medir_instancia(ruta, origen, equipo))
         with (salida / "tiempos.csv").open("w", encoding="utf-8", newline="") as archivo:
-            escritor = csv.DictWriter(archivo, fieldnames=list(filas[0]))
+            escritor = csv.DictWriter(archivo, fieldnames=list(filas[0]), lineterminator="\n")
             escritor.writeheader()
             escritor.writerows(filas)
         graficar(filas, salida)
