@@ -49,20 +49,54 @@ class Tema:
         self.promedio_experticia = suma_experticia / len(self.preguntas)
 
 
-def ordenar_insercion(elementos, clave):
-    """Desplaza claves menores para insertar en orden descendente y estable.
+def ordenar_conteo(encuestados, clave):
+    """Counting Sort descendente y estable para claves de 0 a 10."""
+    conteos = [0] * 11
+    for encuestado in encuestados:
+        conteos[10 - clave(encuestado)] += 1
+    for indice in range(1, len(conteos)):
+        conteos[indice] += conteos[indice - 1]
 
-    Para n elementos, toma O(n) en el mejor caso y O(n²) en el peor,
-    con O(1) espacio auxiliar, contando cada comparación como una operación.
-    """
-    for indice in range(1, len(elementos)):
-        elemento = elementos[indice]
-        clave_elemento = clave(elemento)
-        anterior = indice - 1
-        while anterior >= 0 and clave(elementos[anterior]) < clave_elemento:
-            elementos[anterior + 1] = elementos[anterior]
-            anterior -= 1
-        elementos[anterior + 1] = elemento
+    salida = [None] * len(encuestados)
+    for encuestado in reversed(encuestados):
+        indice = 10 - clave(encuestado)
+        conteos[indice] -= 1
+        salida[conteos[indice]] = encuestado
+    return salida
+
+
+def ordenar_radix(encuestados):
+    """Radix Sort de dos pasadas estables en O(n) tiempo y espacio auxiliar."""
+    por_experticia = ordenar_conteo(encuestados, lambda encuestado: encuestado.experticia)
+    encuestados[:] = ordenar_conteo(por_experticia, lambda encuestado: encuestado.opinion)
+
+
+def ordenar_mezcla(elementos, clave):
+    """Merge Sort descendente y estable en O(n log n) tiempo y O(n) espacio auxiliar."""
+    auxiliar = [None] * len(elementos)
+    _ordenar_rango(elementos, auxiliar, clave, 0, len(elementos))
+
+
+def _ordenar_rango(elementos, auxiliar, clave, inicio, fin):
+    if fin - inicio < 2:
+        return
+    mitad = (inicio + fin) // 2
+    _ordenar_rango(elementos, auxiliar, clave, inicio, mitad)
+    _ordenar_rango(elementos, auxiliar, clave, mitad, fin)
+
+    izquierda = inicio
+    derecha = mitad
+    for destino in range(inicio, fin):
+        if izquierda < mitad and (
+            derecha == fin or clave(elementos[izquierda]) >= clave(elementos[derecha])
+        ):
+            auxiliar[destino] = elementos[izquierda]
+            izquierda += 1
+        else:
+            auxiliar[destino] = elementos[derecha]
+            derecha += 1
+    for destino in range(inicio, fin):
+        elementos[destino] = auxiliar[destino]
 
 
 def formatear_promedio(promedio):
@@ -80,11 +114,8 @@ class EncuestaArreglos:
     def ordenar(self):
         for tema in self.temas:
             for pregunta in tema.preguntas:
-                ordenar_insercion(
-                    pregunta.encuestados,
-                    lambda encuestado: (encuestado.opinion, encuestado.experticia),
-                )
-            ordenar_insercion(
+                ordenar_radix(pregunta.encuestados)
+            ordenar_mezcla(
                 tema.preguntas,
                 lambda pregunta: (
                     pregunta.promedio_opinion,
@@ -92,7 +123,7 @@ class EncuestaArreglos:
                     len(pregunta.encuestados),
                 ),
             )
-        ordenar_insercion(
+        ordenar_mezcla(
             self.temas,
             lambda tema: (
                 tema.promedio_opinion,
@@ -100,7 +131,7 @@ class EncuestaArreglos:
                 tema.cantidad_encuestados,
             ),
         )
-        ordenar_insercion(
+        ordenar_mezcla(
             self.encuestados,
             lambda encuestado: (encuestado.experticia, encuestado.identificador),
         )
@@ -139,21 +170,21 @@ class EncuestaArreglos:
 
         cantidad = len(self.encuestados)
         return (
-            ("Pregunta con mayor promedio de opiniones", pregunta_mayor_opinion,
+            ("Pregunta con mayor promedio de opinión", pregunta_mayor_opinion,
              pregunta_mayor_opinion.promedio_opinion),
-            ("Pregunta con menor promedio de opiniones", pregunta_menor_opinion,
+            ("Pregunta con menor promedio de opinión", pregunta_menor_opinion,
              pregunta_menor_opinion.promedio_opinion),
             ("Pregunta con mayor promedio de experticia", pregunta_mayor_experticia,
              pregunta_mayor_experticia.promedio_experticia),
             ("Pregunta con menor promedio de experticia", pregunta_menor_experticia,
              pregunta_menor_experticia.promedio_experticia),
-            ("Encuestado con mayor nivel de experticia", encuestado_mayor_experticia,
+            ("Encuestado con mayor experticia", encuestado_mayor_experticia,
              encuestado_mayor_experticia.experticia),
-            ("Encuestado con menor nivel de experticia", encuestado_menor_experticia,
+            ("Encuestado con menor experticia", encuestado_menor_experticia,
              encuestado_menor_experticia.experticia),
-            ("Encuestado con menor valor de opinión", encuestado_menor_opinion,
+            ("Encuestado con menor opinión", encuestado_menor_opinion,
              encuestado_menor_opinion.opinion),
-            ("Encuestado con mayor valor de opinión", encuestado_mayor_opinion,
+            ("Encuestado con mayor opinión", encuestado_mayor_opinion,
              encuestado_mayor_opinion.opinion),
             ("Promedio de experticia de los encuestados", None, Fraction(suma_experticia, cantidad)),
             ("Promedio del valor de opinión de los encuestados", None, Fraction(suma_opinion, cantidad)),
@@ -172,12 +203,12 @@ class EncuestaArreglos:
 
         identificadores = ", ".join(str(persona.identificador) for persona in self.encuestados)
         print(f"Lista de encuestados:\n{{{identificadores}}}\n")
-        print("Consultas estadísticas:")
+        print("Resultados:")
         for consulta, resultado, valor in self.consultas:
             if isinstance(resultado, Pregunta):
-                detalle = f"{resultado.rotulo} ({formatear_promedio(valor)})"
+                detalle = f"[{formatear_promedio(valor)}] {resultado.rotulo}"
             elif isinstance(resultado, Encuestado):
-                detalle = f"{resultado.identificador} - {resultado.nombre} ({valor})"
+                detalle = f"({resultado.identificador}, Nombre: '{resultado.nombre}' Valor: {valor})"
             else:
                 detalle = formatear_promedio(valor)
             print(f"{consulta}: {detalle}")

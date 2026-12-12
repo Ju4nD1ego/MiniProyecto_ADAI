@@ -42,15 +42,15 @@ class PruebasSolucionArreglos(unittest.TestCase):
 Lista de encuestados:
 {4, 3, 6, 9, 5, 2, 12, 8, 10, 7, 11, 1}
 
-Consultas estadísticas:
-Pregunta con mayor promedio de opiniones: Pregunta 1.1 (9.50)
-Pregunta con menor promedio de opiniones: Pregunta 2.2 (0.33)
-Pregunta con mayor promedio de experticia: Pregunta 2.2 (8.67)
-Pregunta con menor promedio de experticia: Pregunta 2.1 (2.33)
-Encuestado con mayor nivel de experticia: 4 - Juan Lopéz (10)
-Encuestado con menor nivel de experticia: 1 - Sofia García (1)
-Encuestado con menor valor de opinión: 3 - Valentina Rodriguez (0)
-Encuestado con mayor valor de opinión: 2 - Alejandro Torres (10)
+Resultados:
+Pregunta con mayor promedio de opinión: [9.50] Pregunta 1.1
+Pregunta con menor promedio de opinión: [0.33] Pregunta 2.2
+Pregunta con mayor promedio de experticia: [8.67] Pregunta 2.2
+Pregunta con menor promedio de experticia: [2.33] Pregunta 2.1
+Encuestado con mayor experticia: (4, Nombre: 'Juan Lopéz' Valor: 10)
+Encuestado con menor experticia: (1, Nombre: 'Sofia García' Valor: 1)
+Encuestado con menor opinión: (3, Nombre: 'Valentina Rodriguez' Valor: 0)
+Encuestado con mayor opinión: (2, Nombre: 'Alejandro Torres' Valor: 10)
 Promedio de experticia de los encuestados: 5.33
 Promedio del valor de opinión de los encuestados: 5.75
 """)
@@ -92,6 +92,20 @@ Promedio del valor de opinión de los encuestados: 5.75
         ], 1, 3)
         encuesta.ordenar()
         self.assertEqual([tema.nombre for tema in encuesta.temas], ["Tema 3", "Tema 4", "Tema 2", "Tema 1"])
+
+    def test_lista_global_con_identificadores_dispersos(self):
+        entrada = StringIO(
+            "ENCUESTA\t1\t1\t1\t5\nTEMA\tTema 1\nPREGUNTA\t4\n"
+            "RESPUESTA\t0\tPersona cero\t7\t8\n"
+            "RESPUESTA\t1000000000\tPersona mil millones\t7\t8\n"
+            "RESPUESTA\t-4\tPersona menos cuatro\t7\t8\n"
+            "RESPUESTA\t2\tPersona dos\t8\t8\n"
+        )
+        encuesta = cargar_encuesta(entrada)
+        encuesta.ordenar()
+        self.assertEqual([persona.identificador for persona in encuesta.encuestados], [2, 1000000000, 0, -4])
+        respuestas = encuesta.temas[0].preguntas[0].encuestados
+        self.assertEqual([persona.identificador for persona in respuestas], [2, 0, 1000000000, -4])
 
     def test_compara_promedios_distintos_que_se_muestran_iguales(self):
         pregunta_menor = [(10, 6)] + [(10, 5)] * 16
